@@ -1,4 +1,4 @@
-herename: Build Valentin OTZ APK
+name: Build Valentin OTZ APK
 
 on:
   push:
@@ -16,12 +16,14 @@ jobs:
       - name: Prepare Android project
         run: |
           mkdir -p app_src
-          if [ -f "ValentinOTZ-App.zip" ]; then
-            unzip -o ValentinOTZ-App.zip -d app_src
+          ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1)
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Unzipping $ZIP_FILE ..."
+            unzip -o "$ZIP_FILE" -d app_src
           elif [ -f "settings.gradle" ]; then
             cp -r settings.gradle build.gradle gradle.properties app app_src/
           else
-            echo "ERROR: ValentinOTZ-App.zip not found!"
+            echo "ERROR: No .zip file found in repository root!"
             ls -la
             exit 1
           fi
