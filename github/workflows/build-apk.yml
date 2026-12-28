@@ -1,0 +1,49 @@
+herename: Build Valentin OTZ APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare Android project
+        run: |
+          mkdir -p app_src
+          if [ -f "ValentinOTZ-App.zip" ]; then
+            unzip -o ValentinOTZ-App.zip -d app_src
+          elif [ -f "settings.gradle" ]; then
+            cp -r settings.gradle build.gradle gradle.properties app app_src/
+          else
+            echo "ERROR: ValentinOTZ-App.zip not found!"
+            ls -la
+            exit 1
+          fi
+          ls -la app_src
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle 8.5
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
+
+      - name: Build Debug APK
+        working-directory: app_src
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ValentinOTZ-Calisthenics-APK
+          path: app_src/app/build/outputs/apk/debug/app-debug.apk
